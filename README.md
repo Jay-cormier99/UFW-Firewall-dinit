@@ -6,12 +6,14 @@ Target: Artix Linux (dinit) + UFW (Uncomplicated Firewall) Note: Modular
 document. Independent of the main host playbook. Safe to run top-to-bottom
 without locking yourself out.
 
-1.  Install UFW and the dinit Service bash
+# 1.  Install UFW and the dinit Service bash
 
 sudo pacman -S ufw ufw-dinit
 
 ufw-dinit provides the dinit service script — without it, dinitctl can't manage
-UFW. 2. Set Default Policies bash
+UFW.
+
+# 2. Set Default Policies bash
 
 Deny all incoming traffic (blocks unsolicited connections)
 
@@ -22,7 +24,9 @@ Allow all outgoing traffic (browsing, updates, etc.)
 sudo ufw default allow outgoing
 
 Why before enabling: Rules must exist before UFW is activated, or you risk
-locking yourself out of services you need. 3. Allow Essential Services
+locking yourself out of services you need.
+
+# 3. Allow Essential Services
 (CRITICAL STEP)
 
     ⚠️ SSH Warning: If you ever plan to connect to this laptop via SSH, you
@@ -44,7 +48,7 @@ sudo ufw allow 8080/tcp      # local web server
 
 sudo ufw allow 19132/udp     # Minecraft
 
-4.  Enable UFW (Now and at Boot) bash
+# 4.  Enable UFW (Now and at Boot) bash
 
 Apply rules immediately
 
@@ -64,7 +68,7 @@ Expected output: text
 Firewall is active and enabled on system startup dinitctl: service already
 enabled.        ← or no output, both are fine
 
-5.  Verify
+# 5.  Verify
 
 Two checks, both necessary: bash
 
@@ -90,13 +94,14 @@ disabled (routed) New profiles: skip
     misleading. The two checks above are the authoritative ones — the symlink
     proves boot persistence, ufw status proves current activation.
 
-6.  Optional: Install the GUI (gufw) bash
+# 6.  Optional: Install the GUI (gufw) bash
 
 sudo pacman -S gufw
 
 gufw launches from the application menu without a terminal, using polkit for
 authentication. Cinnamon ships polkit by default, so it works out of the box.
-7\. Managing Rules After the Fact
+
+# 7. Managing Rules After the Fact
 
 If a service breaks (can't reach SSH, game server, web server), open the port
 without disabling the firewall: bash
@@ -135,7 +140,6 @@ Don't use dinitctl status ufw as a health check (per the playbook's warning) —
 
 _____________________________________________________________________________
 # Virtual Machine Manager / QEMU/KVM
-
 
 Check the host; adjust interface names if they differ
 
