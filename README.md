@@ -13,11 +13,11 @@ sudo pacman -S ufw ufw-dinit
 ufw-dinit provides the dinit service script — without it, dinitctl can't manage
 UFW. 2. Set Default Policies bash
 
-# Deny all incoming traffic (blocks unsolicited connections)
+Deny all incoming traffic (blocks unsolicited connections)
 
 sudo ufw default deny incoming
 
-# Allow all outgoing traffic (browsing, updates, etc.)
+Allow all outgoing traffic (browsing, updates, etc.)
 
 sudo ufw default allow outgoing
 
@@ -31,26 +31,26 @@ locking yourself out of services you need. 3. Allow Essential Services
 
 bash
 
-# Only uncomment if you need SSH into this laptop:
+Only uncomment if you need SSH into this laptop:
 
-# sudo ufw allow OpenSSH
+sudo ufw allow OpenSSH
 
 Add any other services you need exposed (game servers, local web servers, etc.)
 in this step too, while the firewall is still permissive: bash
 
-# Examples:
+Examples:
 
-# sudo ufw allow 8080/tcp      # local web server
+sudo ufw allow 8080/tcp      # local web server
 
-# sudo ufw allow 19132/udp     # Minecraft
+sudo ufw allow 19132/udp     # Minecraft
 
 4.  Enable UFW (Now and at Boot) bash
 
-# Apply rules immediately
+Apply rules immediately
 
 sudo ufw enable
 
-# Register UFW to start at boot via dinit
+Register UFW to start at boot via dinit
 
 sudo dinitctl enable ufw
 
@@ -68,17 +68,17 @@ enabled.        ← or no output, both are fine
 
 Two checks, both necessary: bash
 
-# 1. Confirm UFW starts at boot (symlink must exist)
+1. Confirm UFW starts at boot (symlink must exist)
 
 ls -l /etc/dinit.d/boot.d/ | grep ufw
 
-# Expected: lrwxrwxrwx ... ufw -> ../ufw
+Expected: lrwxrwxrwx ... ufw -> ../ufw
 
-# 2. Confirm rules are active right now
+2. Confirm rules are active right now
 
 sudo ufw status verbose
 
-# Expected: Status: active
+Expected: Status: active
 
 Expected ufw status verbose output: text
 
@@ -134,18 +134,21 @@ Don't use dinitctl status ufw as a health check (per the playbook's warning) —
 
 
 _____________________________________________________________________________
-Virtual Machine Manager / QEMU/KVM
+# Virtual Machine Manager / QEMU/KVM
 
 
-# Check the host; adjust interface names if they differ
+Check the host; adjust interface names if they differ
+
 sudo ufw status verbose
 sysctl net.ipv4.ip_forward
 ip -br link
 
-# Allow VM traffic through UFW
+Allow VM traffic through UFW
+
 sudo ufw route allow in on virbr0 out on eth0
 
-# Allow VM DHCP and DNS requests to the host
+Allow VM DHCP and DNS requests to the host
+
 sudo ufw allow in on virbr0 to any port 67 proto udp
 sudo ufw allow in on virbr0 to any port 53
 sudo ufw reload
