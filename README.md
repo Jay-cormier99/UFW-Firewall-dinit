@@ -132,3 +132,20 @@ To confirm it survives a reboot, the next time you restart you can run sudo ufw 
 
 Don't use dinitctl status ufw as a health check (per the playbook's warning) — the symlink + ufw status are your authoritative checks.
 
+
+_____________________________________________________________________________
+Virtual Machine Manager / QEMU/KVM
+
+
+# Check the host; adjust interface names if they differ
+sudo ufw status verbose
+sysctl net.ipv4.ip_forward
+ip -br link
+
+# Allow VM traffic through UFW
+sudo ufw route allow in on virbr0 out on eth0
+
+# Allow VM DHCP and DNS requests to the host
+sudo ufw allow in on virbr0 to any port 67 proto udp
+sudo ufw allow in on virbr0 to any port 53
+sudo ufw reload
