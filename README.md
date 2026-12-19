@@ -11,6 +11,7 @@
 - [5. Verify](#5-verify)
 - [6. Optional: Install the GUI (gufw)](#6-optional-install-the-gui-gufw)
 - [7. Managing Rules After the Fact](#7-managing-rules-after-the-fact)
+- [8. Alternative Frontend: Desktop Launcher](#8-alternative-frontend-desktop-launcher)
 - [Virtual Machine Manager / QEMU/KVM](#virtual-machine-manager-qemukvm)
 
 ## 1. Install UFW and the dinit Service
@@ -142,6 +143,65 @@ This disables UFW and clears all rules — you'll need to re-run sections 2–4 
 To confirm it survives a reboot, the next time you restart you can run `sudo ufw status verbose` — it should already read `Status: active` without you doing anything.
 
 Don't use `dinitctl status ufw` as a health check (per the playbook's warning) — the symlink + `ufw status` are your authoritative checks.
+
+## 8. Alternative Frontend: Desktop Launcher
+
+If you want the firewall in the app menu rather than a terminal, you have two options depending on your desktop environment.
+
+### Option A — KDE Plasma (kcm_firewall)
+
+Plasma 6 ships a firewall module that manages UFW directly. Drop a launcher into your local applications directory:
+
+```bash
+mkdir -p ~/.local/share/applications
+cat > ~/.local/share/applications/firewall.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Firewall
+Exec=kcmshell6 kcm_firewall
+Icon=preferences-security-firewall
+Categories=System;Settings;
+Terminal=false
+EOF
+```
+
+> ⚠️ **Requires KDE Plasma 6.** `kcmshell6` and the `firewall` KCM don't exist outside KDE. On Cinnamon/GNOME this command will fail with "command not found" — use Option B instead.
+
+After creating the file, refresh the menu:
+
+```bash
+update-desktop-database ~/.local/share/applications
+```
+
+The first launch will prompt to trust the launcher (standard XDG behavior) — confirm it.
+
+### Option B — Cinnamon / DE-agnostic (gufw wrapper)
+
+Cinnamon has no equivalent built-in KCM, so wrap gufw in a launcher instead. gufw handles polkit authentication itself:
+
+```bash
+mkdir -p ~/.local/share/applications
+cat > ~/.local/share/applications/firewall.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Firewall
+Exec=gufw
+Icon=security-firewall
+Categories=System;Settings;
+Terminal=false
+EOF
+
+update-desktop-database ~/.local/share/applications
+```
+
+> Note the different icon (`security-firewall` vs. `preferences-security-firewall`) — the KDE icon isn't installed on Cinnamon systems. If the launcher shows no icon, run `sudo pacman -S adwaita-icon-theme` and check with `gtk-launch firewall` from a terminal to diagnose.
+
+### Verify either launcher
+
+```bash
+grep -l Exec ~/.local/share/applications/firewall.desktop
+gtk-launch firewall    # should open the frontend
+```
 
 ---
 
